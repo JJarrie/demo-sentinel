@@ -1,0 +1,5 @@
+*.lock
+!vendor/
+.phpunit.cache
+var/
+.migration

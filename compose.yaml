@@ -1,25 +1,202 @@
-
 services:
-###> doctrine/doctrine-bundle ###
-  database:
-    image: postgres:${POSTGRES_VERSION:-16}-alpine
+
+  app:
+    image: 'php:8.5-fpm'
+    container_name: 'sentinel-app'
+    working_dir: '/app'
+    volumes:
+      - .:/app
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-app}
-      # You should definitely change the password in production
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-!ChangeMe!}
-      POSTGRES_USER: ${POSTGRES_USER:-app}
+      - APP_ENV=${APP_ENV:-dev}
+      - APP_SECRET=${APP_SECRET:-}
+      - DATABASE_URL=${DATABASE_URL:-}
+      - REDIS_HOST=redis-primary
+      - REDIS_PORT=6379
+    depends_on:
+      redis-primary:
+        condition: service_healthy
+    networks:
+      - redis-network
+
+  redis-primary:
+    image: 'redis:latest'
+    container_name: 'redis-primary'
+    ports:
+      - protocol: 'tcp'
+        published: 6379
+        target: 6379
     healthcheck:
-      test: ["CMD", "pg_isready", "-d", "${POSTGRES_DB:-app}", "-U", "${POSTGRES_USER:-app}"]
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 60s
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     volumes:
-      - database_data:/var/lib/postgresql/data:rw
-      # You may use a bind-mounted host directory instead, so that it is harder to accidentally remove the volume and lose all your data!
-      # - ./docker/db/data:/var/lib/postgresql/data:rw
-###< doctrine/doctrine-bundle ###
+      - type: 'volume'
+        source: 'redis-primary-data'
+        target: '/data'
+    command: [
+      'redis-server',
+      '--appendonly',
+      'yes',
+      '--protected-mode',
+      'no',
+    ]
+    networks:
+      redis-network:
+        ipv4_address: '172.21.0.3'
+
+  redis-replica-1:
+    image: 'redis:latest'
+    container_name: 'redis-replica-1'
+    ports:
+      - protocol: 'tcp'
+        published: 6380
+        target: 6379
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    volumes:
+      - type: 'volume'
+        source: 'redis-replica-1-data'
+        target: '/data'
+    command: [
+      'redis-server',
+      '--appendonly',
+      'yes',
+      '--replicaof',
+      'redis-primary',
+      '6379',
+      '--repl-diskless-load',
+      'on-empty-db',
+      '--protected-mode',
+      'no',
+    ]
+    networks:
+      redis-network:
+        ipv4_address: '172.21.0.4'
+
+  redis-replica-2:
+    image: 'redis:latest'
+    container_name: 'redis-replica-2'
+    ports:
+      - protocol: 'tcp'
+        published: 6381
+        target: 6379
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    volumes:
+      - type: 'volume'
+        source: 'redis-replica-2-data'
+        target: '/data'
+    command: [
+      'redis-server',
+      '--appendonly',
+      'yes',
+      '--replicaof',
+      'redis-primary',
+      '6379',
+      '--repl-diskless-load',
+      'on-empty-db',
+      '--protected-mode',
+      'no',
+    ]
+    networks:
+      redis-network:
+        ipv4_address: '172.21.0.5'
+
+  sentinel-1:
+    image: 'redis:latest'
+    container_name: 'sentinel-1'
+    ports:
+      - protocol: 'tcp'
+        published: 26379
+        target: 26379
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    volumes:
+      - type: 'bind'
+        source: './docker/redis/sentinel.conf'
+        target: '/etc/redis/sentinel.conf'
+        read_only: true
+    command:
+      - sh
+      - -c
+      - |
+        cp /etc/redis/sentinel.conf /tmp/sentinel.conf
+        echo "sentinel announce-ip host.docker.internal" >> /tmp/sentinel.conf
+        echo "sentinel announce-port 26379" >> /tmp/sentinel.conf
+        exec redis-server /tmp/sentinel.conf --sentinel
+    depends_on:
+      - redis-primary
+    networks:
+      redis-network:
+        ipv4_address: '172.21.0.6'
+
+  sentinel-2:
+    image: 'redis:latest'
+    container_name: 'sentinel-2'
+    ports:
+      - protocol: 'tcp'
+        published: 26380
+        target: 26379
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    volumes:
+      - type: 'bind'
+        source: './docker/redis/sentinel.conf'
+        target: '/etc/redis/sentinel.conf'
+        read_only: true
+    command:
+      - sh
+      - -c
+      - |
+        cp /etc/redis/sentinel.conf /tmp/sentinel.conf
+        echo "sentinel announce-ip host.docker.internal" >> /tmp/sentinel.conf
+        echo "sentinel announce-port 26380" >> /tmp/sentinel.conf
+        exec redis-server /tmp/sentinel.conf --sentinel
+    depends_on:
+      - redis-primary
+    networks:
+      redis-network:
+        ipv4_address: '172.21.0.7'
+
+  sentinel-3:
+    image: 'redis:latest'
+    container_name: 'sentinel-3'
+    ports:
+      - protocol: 'tcp'
+        published: 26381
+        target: 26379
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    volumes:
+      - type: 'bind'
+        source: './docker/redis/sentinel.conf'
+        target: '/etc/redis/sentinel.conf'
+        read_only: true
+    command:
+      - sh
+      - -c
+      - |
+        cp /etc/redis/sentinel.conf /tmp/sentinel.conf
+        echo "sentinel announce-ip host.docker.internal" >> /tmp/sentinel.conf
+        echo "sentinel announce-port 26381" >> /tmp/sentinel.conf
+        exec redis-server /tmp/sentinel.conf --sentinel
+    depends_on:
+      - redis-primary
+    networks:
+      redis-network:
+        ipv4_address: '172.21.0.8'
+
 
 volumes:
-###> doctrine/doctrine-bundle ###
-  database_data:
-###< doctrine/doctrine-bundle ###
+  redis-primary-data:
+  redis-replica-1-data:
+  redis-replica-2-data:
+
+networks:
+  redis-network:
+    ipam:
+      config:
+        - subnet: '172.21.0.0/24'

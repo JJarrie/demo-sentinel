@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(composer cs:check)",
+      "Bash(vendor/bin/php-cs-fixer --version)",
+      "Bash(XDEBUG_MODE=off vendor/bin/phpstan analyse -c phpstan.neon.dist src/ tests/ --no-progress)",
+      "Bash(XDEBUG_MODE=off vendor/bin/phpunit --testsuite=Unit --no-progress)",
+      "Bash(XDEBUG_MODE=off vendor/bin/phpunit --testsuite=Functional --no-progress)",
+      "Bash(XDEBUG_MODE=off vendor/bin/phpunit --exclude-testsuite=Panther --no-progress)",
+      "Bash(XDEBUG_MODE=off bin/console debug:router --no-interaction)",
+      "Bash(XDEBUG_MODE=off bin/console debug:container --tag=controller.service_arguments)",
+      "Bash(XDEBUG_MODE=off bin/console debug:container App\\\\\\\\Application\\\\\\\\SentinelDemo\\\\\\\\GetClusterTopology\\\\\\\\ClusterTopologyProvider)",
+      "Bash(XDEBUG_MODE=off vendor/bin/php-cs-fixer fix --dry-run --diff)",
+      "Bash(XDEBUG_MODE=off bin/console debug:container --env=dev App\\\\\\\\Application\\\\\\\\SentinelDemo\\\\\\\\GetClusterTopology\\\\\\\\ClusterTopologyProvider)",
+      "Bash(XDEBUG_MODE=off bin/console debug:container --env=test App\\\\\\\\Application\\\\\\\\SentinelDemo\\\\\\\\GetClusterTopology\\\\\\\\ClusterTopologyProvider)",
+      "Bash(XDEBUG_MODE=off bin/console debug:router --env=dev)",
+      "Bash(XDEBUG_MODE=off bin/console asset-map:compile --env=dev)"
+    ]
+  }
+}

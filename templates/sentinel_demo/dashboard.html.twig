@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Redis Sentinel — Cluster topology{% endblock %}
+
+{% block body %}
+    <main class="dashboard"
+          data-controller="cluster-topology"
+          data-cluster-topology-endpoint-value="{{ path('api_cluster_topology_get') }}"
+          data-cluster-topology-poll-interval-value="2000">
+        <header class="dashboard__header">
+            <div>
+                <h1 class="dashboard__title">Redis Sentinel — Cluster topology</h1>
+                <p class="dashboard__subtitle">Live view of the demo cluster (polled every 2&nbsp;s).</p>
+            </div>
+            <p class="dashboard__status" data-cluster-topology-target="status">Initialising…</p>
+        </header>
+
+        <p class="dashboard__banner"
+           data-cluster-topology-target="banner"
+           role="status"
+           aria-live="polite"></p>
+
+        <section class="dashboard__diagram-wrapper">
+            <svg class="dashboard__diagram"
+                 data-cluster-topology-target="diagram"
+                 viewBox="0 0 1000 620"
+                 preserveAspectRatio="xMidYMid meet"
+                 role="img"
+                 aria-label="Cluster topology diagram"></svg>
+        </section>
+
+        <footer class="dashboard__legend">
+            <span class="legend-item legend-item--replication">Replication flow</span>
+            <span class="legend-item legend-item--monitoring">Sentinel monitoring</span>
+            <span class="legend-item legend-item--up">UP</span>
+            <span class="legend-item legend-item--down">DOWN</span>
+            <span class="legend-item legend-item--promoted">PROMOTED</span>
+        </footer>
+    </main>
+{% endblock %}
