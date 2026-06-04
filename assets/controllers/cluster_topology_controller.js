@@ -100,6 +100,10 @@ export default class extends Controller {
         this.statusTarget.classList.toggle('dashboard__status--error', Boolean(isError));
     }
 
+    isClusterEmpty(topology) {
+        return !topology.primary && topology.replicas.length === 0 && topology.sentinels.length === 0;
+    }
+
     renderBanner(topology) {
         if (this.isFailoverActive()) {
             this.bannerTarget.textContent =
@@ -108,7 +112,7 @@ export default class extends Controller {
             this.bannerTarget.classList.remove('dashboard__banner--alert');
             return;
         }
-        if (!topology.primary || topology.primary.status === 'down') {
+        if (!this.isClusterEmpty(topology) && (!topology.primary || topology.primary.status === 'down')) {
             this.bannerTarget.textContent =
                 'Primary unreachable — sentinels are racing to elect a new one…';
             this.bannerTarget.classList.add('dashboard__banner--visible', 'dashboard__banner--alert');
@@ -151,7 +155,7 @@ export default class extends Controller {
                 kind: 'primary',
                 highlighted: topology.primary.id === promotedId,
             });
-        } else {
+        } else if (!this.isClusterEmpty(topology)) {
             this.drawMissingPrimary(svg, primaryPos);
         }
 
