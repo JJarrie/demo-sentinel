@@ -26,11 +26,16 @@ final readonly class ClusterTopologyController
     )]
     public function __invoke(): JsonResponse
     {
-        $response = ($this->handler)(new GetClusterTopologyQuery());
+        try {
+            $response = ($this->handler)(new GetClusterTopologyQuery());
 
-        return new JsonResponse([
-            'data' => self::serialize($response),
-        ]);
+            return new JsonResponse(['data' => self::serialize($response)]);
+        } catch (\Throwable $e) {
+            return new JsonResponse(
+                ['error' => $e->getMessage()],
+                JsonResponse::HTTP_SERVICE_UNAVAILABLE,
+            );
+        }
     }
 
     /**

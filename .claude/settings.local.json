@@ -25,7 +25,12 @@
       "Bash(docker compose *)",
       "Bash(rtk curl *)",
       "Bash(rtk ps *)",
-      "Bash(python3 -m json.tool)"
+      "Bash(python3 -m json.tool)",
+      "Bash(rtk ls *)",
+      "Bash(rtk grep *)",
+      "Bash(php vendor/predis/predis/src/Client.php)",
+      "Bash(php bin/console debug:container App\\\\\\\\Infrastructure\\\\\\\\SentinelDemo\\\\\\\\ResilientClusterTopologyProvider)",
+      "Bash(php *)"
     ]
   }
 }

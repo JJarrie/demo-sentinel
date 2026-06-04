@@ -33,7 +33,11 @@ final readonly class KeyValueController
             return new JsonResponse(['error' => 'key parameter is required'], JsonResponse::HTTP_BAD_REQUEST);
         }
 
-        $response = ($this->getHandler)(new GetKeyValueQuery($key));
+        try {
+            $response = ($this->getHandler)(new GetKeyValueQuery($key));
+        } catch (\Throwable $e) {
+            return new JsonResponse(['error' => $e->getMessage()], JsonResponse::HTTP_SERVICE_UNAVAILABLE);
+        }
 
         return new JsonResponse([
             'data' => [
@@ -71,7 +75,11 @@ final readonly class KeyValueController
             return new JsonResponse(['error' => 'key and value are required'], JsonResponse::HTTP_BAD_REQUEST);
         }
 
-        ($this->setHandler)(new SetKeyValueCommand($key, $value));
+        try {
+            ($this->setHandler)(new SetKeyValueCommand($key, $value));
+        } catch (\Throwable $e) {
+            return new JsonResponse(['error' => $e->getMessage()], JsonResponse::HTTP_SERVICE_UNAVAILABLE);
+        }
 
         return new JsonResponse(['data' => ['success' => true]]);
     }
