@@ -29,6 +29,61 @@
                  aria-label="Cluster topology diagram"></svg>
         </section>
 
+        <section class="data-playground"
+                 data-controller="key-value"
+                 data-key-value-get-endpoint-value="{{ path('api_cluster_key_get') }}"
+                 data-key-value-set-endpoint-value="{{ path('api_cluster_key_set') }}">
+
+            <h2 class="data-playground__title">Data playground</h2>
+
+            <div class="data-playground__controls">
+                <div class="data-playground__field">
+                    <label class="data-playground__label" for="dp-key">Clé</label>
+                    <input class="data-playground__input"
+                           id="dp-key"
+                           type="text"
+                           placeholder="ex: demo:counter"
+                           data-key-value-target="keyInput">
+                </div>
+                <div class="data-playground__field">
+                    <label class="data-playground__label" for="dp-value">Valeur</label>
+                    <input class="data-playground__input"
+                           id="dp-value"
+                           type="text"
+                           placeholder="ex: 42"
+                           data-key-value-target="valueInput">
+                </div>
+                <div class="data-playground__actions">
+                    <button class="data-playground__btn data-playground__btn--set"
+                            data-action="click->key-value#set">SET</button>
+                    <button class="data-playground__btn data-playground__btn--get"
+                            data-action="click->key-value#get">GET</button>
+                </div>
+            </div>
+
+            <p class="data-playground__set-status" data-key-value-target="setStatus"></p>
+
+            <div class="data-result data-result--hidden" data-key-value-target="result">
+                <div class="data-result__header">
+                    <span class="data-result__key" data-key-value-target="resultKey"></span>
+                    <span class="data-result__value" data-key-value-target="resultValue"></span>
+                </div>
+                <div class="data-result__source">
+                    <span class="data-result__source-label">Via sentinel</span>
+                    <span class="data-result__source-value" data-key-value-target="resultSentinel"></span>
+                    <span class="data-result__source-label">Node Redis</span>
+                    <span class="data-result__source-value" data-key-value-target="resultNode"></span>
+                    <span class="data-result__source-label">Rôle</span>
+                    <span class="data-result__source-value" data-key-value-target="resultRole"></span>
+                </div>
+                <div class="data-result__replicas">
+                    <p class="data-result__replicas-title">Réplication</p>
+                    <ul class="data-result__replica-list" data-key-value-target="replicaList"></ul>
+                </div>
+            </div>
+
+        </section>
+
         <footer class="dashboard__legend">
             <span class="legend-item legend-item--replication">Replication flow</span>
             <span class="legend-item legend-item--monitoring">Sentinel monitoring</span>

@@ -14,7 +14,18 @@
       "Bash(XDEBUG_MODE=off bin/console debug:container --env=dev App\\\\\\\\Application\\\\\\\\SentinelDemo\\\\\\\\GetClusterTopology\\\\\\\\ClusterTopologyProvider)",
       "Bash(XDEBUG_MODE=off bin/console debug:container --env=test App\\\\\\\\Application\\\\\\\\SentinelDemo\\\\\\\\GetClusterTopology\\\\\\\\ClusterTopologyProvider)",
       "Bash(XDEBUG_MODE=off bin/console debug:router --env=dev)",
-      "Bash(XDEBUG_MODE=off bin/console asset-map:compile --env=dev)"
+      "Bash(XDEBUG_MODE=off bin/console asset-map:compile --env=dev)",
+      "Bash(php bin/console cache:clear)",
+      "Bash(php bin/console debug:router)",
+      "Bash(APP_ENV=dev php bin/console debug:router)",
+      "Bash(rtk read *)",
+      "Bash(grep -v \"^$\")",
+      "Bash(php bin/console debug:container --env=dev)",
+      "Bash(rtk docker *)",
+      "Bash(docker compose *)",
+      "Bash(rtk curl *)",
+      "Bash(rtk ps *)",
+      "Bash(python3 -m json.tool)"
     ]
   }
 }

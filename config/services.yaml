@@ -15,6 +15,18 @@ services:
     App\Application\SentinelDemo\GetClusterTopology\ClusterTopologyProvider:
         alias: App\Infrastructure\SentinelDemo\SentinelClusterTopologyProvider
 
+    App\Infrastructure\SentinelDemo\SentinelKeyValueProvider:
+        arguments:
+            $sentinelAddresses: '%env(REDIS_SENTINEL_ADDRESSES)%'
+            $masterName: '%env(REDIS_SENTINEL_MASTER_NAME)%'
+            $connectTimeoutSeconds: '%env(float:REDIS_SENTINEL_TIMEOUT_SECONDS)%'
+
+    App\Application\SentinelDemo\GetKeyValue\KeyValueProvider:
+        alias: App\Infrastructure\SentinelDemo\SentinelKeyValueProvider
+
+    App\Application\SentinelDemo\SetKeyValue\KeyValueWriter:
+        alias: App\Infrastructure\SentinelDemo\SentinelKeyValueProvider
+
 when@test:
     services:
         App\Application\SentinelDemo\GetClusterTopology\ClusterTopologyProvider:
