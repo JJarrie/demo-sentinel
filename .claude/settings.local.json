@@ -30,7 +30,11 @@
       "Bash(rtk grep *)",
       "Bash(php vendor/predis/predis/src/Client.php)",
       "Bash(php bin/console debug:container App\\\\\\\\Infrastructure\\\\\\\\SentinelDemo\\\\\\\\ResilientClusterTopologyProvider)",
-      "Bash(php *)"
+      "Bash(php *)",
+      "Bash(rtk wc *)",
+      "Bash(composer remove *)",
+      "Bash(composer why *)",
+      "Bash(grep -v \"^\\\\s*$\")"
     ]
   }
 }

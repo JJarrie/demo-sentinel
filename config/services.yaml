@@ -6,38 +6,47 @@ services:
     App\:
         resource: '../src/'
 
-    App\Infrastructure\SentinelDemo\SentinelClusterTopologyProvider:
+    App\Infrastructure\Sentinel\SentinelTopologyProvider:
         arguments:
             $sentinelAddresses: '%env(REDIS_SENTINEL_ADDRESSES)%'
             $masterName: '%env(REDIS_SENTINEL_MASTER_NAME)%'
             $connectTimeoutSeconds: '%env(float:REDIS_SENTINEL_TIMEOUT_SECONDS)%'
 
-    App\Infrastructure\SentinelDemo\DirectClusterTopologyProvider:
+    App\Infrastructure\Direct\DirectTopologyProvider:
         arguments:
             $nodeAddresses: '%env(REDIS_NODE_ADDRESSES)%'
             $connectTimeoutSeconds: '%env(float:REDIS_SENTINEL_TIMEOUT_SECONDS)%'
 
-    App\Application\SentinelDemo\GetClusterTopology\ClusterTopologyProvider:
-        alias: App\Infrastructure\SentinelDemo\ResilientClusterTopologyProvider
+    App\Application\Topology\ClusterTopologyProvider:
+        alias: App\Infrastructure\ResilientTopologyProvider
 
-    App\Infrastructure\SentinelDemo\SentinelKeyValueProvider:
+    App\Infrastructure\Sentinel\SentinelKeyValueProvider:
         arguments:
             $sentinelAddresses: '%env(REDIS_SENTINEL_ADDRESSES)%'
             $masterName: '%env(REDIS_SENTINEL_MASTER_NAME)%'
             $connectTimeoutSeconds: '%env(float:REDIS_SENTINEL_TIMEOUT_SECONDS)%'
 
-    App\Infrastructure\SentinelDemo\DirectKeyValueProvider:
+    App\Infrastructure\Direct\DirectKeyValueProvider:
         arguments:
             $nodeAddresses: '%env(REDIS_NODE_ADDRESSES)%'
             $connectTimeoutSeconds: '%env(float:REDIS_SENTINEL_TIMEOUT_SECONDS)%'
 
-    App\Application\SentinelDemo\GetKeyValue\KeyValueProvider:
-        alias: App\Infrastructure\SentinelDemo\ResilientKeyValueProvider
+    App\Infrastructure\Direct\DirectReplicaPromoter:
+        arguments:
+            $nodeAddresses: '%env(REDIS_NODE_ADDRESSES)%'
+            $internalHost: '%env(REDIS_INTERNAL_HOST)%'
+            $connectTimeoutSeconds: '%env(float:REDIS_SENTINEL_TIMEOUT_SECONDS)%'
 
-    App\Application\SentinelDemo\SetKeyValue\KeyValueWriter:
-        alias: App\Infrastructure\SentinelDemo\ResilientKeyValueProvider
+    App\Application\Promotion\ReplicaPromoter:
+        alias: App\Infrastructure\Direct\DirectReplicaPromoter
+
+    App\Application\KeyValue\KeyValueProvider:
+        alias: App\Infrastructure\ResilientKeyValueProvider
+
+    App\Application\KeyValue\KeyValueWriter:
+        alias: App\Infrastructure\ResilientKeyValueProvider
 
 when@test:
     services:
-        App\Application\SentinelDemo\GetClusterTopology\ClusterTopologyProvider:
-            alias: App\Infrastructure\SentinelDemo\InMemoryClusterTopologyProvider
+        App\Application\Topology\ClusterTopologyProvider:
+            alias: App\Infrastructure\Direct\InMemoryTopologyProvider

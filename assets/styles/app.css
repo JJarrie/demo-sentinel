@@ -158,6 +158,27 @@ body {
 .node--down .node__status { fill: #fecaca; }
 .node--promoted .node__status { fill: #fde68a; }
 
+.node__promote-btn {
+    cursor: pointer;
+}
+
+.node__promote-btn rect {
+    fill: rgba(255, 255, 255, 0.15);
+    transition: fill 0.15s;
+}
+
+.node__promote-btn:hover rect {
+    fill: rgba(255, 255, 255, 0.28);
+}
+
+.node__promote-label {
+    fill: rgba(255, 255, 255, 0.9);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    pointer-events: none;
+}
+
 .dashboard__legend {
     display: flex;
     flex-wrap: wrap;

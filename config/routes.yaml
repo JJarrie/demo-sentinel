@@ -2,6 +2,6 @@
 
 controllers:
     resource:
-        path: ../src/UI/Http/Controller/
-        namespace: App\UI\Http\Controller
+        path: ../src/Controller/
+        namespace: App\Controller
     type: attribute

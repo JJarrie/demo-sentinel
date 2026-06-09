@@ -32,10 +32,6 @@ services:
       retries: 5
     extra_hosts:
       - 'host.docker.internal:host-gateway'
-    volumes:
-      - type: 'volume'
-        source: 'redis-primary-data'
-        target: '/data'
     command: [
       'redis-server',
       '--appendonly',
@@ -56,10 +52,6 @@ services:
         target: 6379
     extra_hosts:
       - 'host.docker.internal:host-gateway'
-    volumes:
-      - type: 'volume'
-        source: 'redis-replica-1-data'
-        target: '/data'
     command: [
       'redis-server',
       '--appendonly',
@@ -85,10 +77,6 @@ services:
         target: 6379
     extra_hosts:
       - 'host.docker.internal:host-gateway'
-    volumes:
-      - type: 'volume'
-        source: 'redis-replica-2-data'
-        target: '/data'
     command: [
       'redis-server',
       '--appendonly',
@@ -188,12 +176,6 @@ services:
     networks:
       redis-network:
         ipv4_address: '172.21.0.8'
-
-
-volumes:
-  redis-primary-data:
-  redis-replica-1-data:
-  redis-replica-2-data:
 
 networks:
   redis-network:
